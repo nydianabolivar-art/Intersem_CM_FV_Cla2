@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funciones Vectoriales: Teoría, Práctica y Aplicaciones</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1E1E1E;
+            --text-primary: #E0E0E0;
+            --text-secondary: #B0B0B0;
+            --accent-primary: #FF6600;
+            --accent-secondary: #00838F;
+            --success: #4CAF50;
+            --warning: #FFA726;
+            --error: #EF5350;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.8s ease-out;
+            border-bottom: 3px solid var(--accent-primary);
+            padding-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #FF6600 0%, #00838F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+            border-bottom: 2px solid var(--bg-secondary);
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            padding: 18px 32px;
+            background-color: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-secondary);
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-primary);
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border-left: 5px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 12px 40px rgba(255, 102, 0, 0.15);
+        }
+
+        .card h2 {
+            color: var(--accent-primary);
+            margin-bottom: 25px;
+            font-size: 2em;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .card h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .card h3 {
+            color: var(--accent-secondary);
+            margin-top: 35px;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .formula {
+            background-color: rgba(255, 102, 0, 0.05);
+            padding: 25px;
+            border-left: 5px solid var(--accent-primary);
+            border-radius: 8px;
+            margin: 25px 0;
+            font-size: 1.05em;
+            border-right: 1px solid rgba(255, 102, 0, 0.2);
+        }
+
+        .theory-item {
+            background-color: rgba(0, 131, 143, 0.1);
+            border: 2px solid var(--accent-secondary);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theory-item:hover {
+            background-color: rgba(0, 131, 143, 0.2);
+            transform: translateX(5px);
+            border-color: var(--accent-primary);
+        }
+
+        .theory-item h4 {
+            color: var(--accent-primary);
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .theory-item .toggle-icon {
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+        }
+
+        .theory-item.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .theory-content {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 131, 143, 0.3);
+        }
+
+        .theory-content.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .exercise-theory {
+            background-color: rgba(76, 175, 80, 0.08);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid var(--success);
+        }
+
+        .exercise {
+            background-color: rgba(76, 175, 80, 0.08);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            border-left: 5px solid var(--success);
+            border-top: 2px solid var(--success);
+        }
+
+        .exercise h4 {
+            color: var(--success);
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        .exercise p {
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-solution, .btn-graph, .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #FF8C42);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-solution:hover, .btn-graph:hover, .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 102, 0, 0.3);
+        }
+
+        .exercise-solution {
+            background-color: rgba(76, 175, 80, 0.12);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 5px solid var(--success);
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .exercise-solution.show {
+            display: block;
+        }
+
+        .application {
+            background: linear-gradient(135deg, rgba(0, 131, 143, 0.15), rgba(255, 102, 0, 0.08));
+            border: 2px solid var(--accent-secondary);
+            color: var(--text-primary);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .application h4 {
+            color: var(--accent-primary);
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .application ul {
+            margin-left: 25px;
+            margin-top: 15px;
+        }
+
+        .application li {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .graph-container {
+            background-color: var(--bg-primary);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 30px 0;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--bg-secondary);
+            min-height: 500px;
+        }
+
+        .interactive-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 25px;
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            margin: 25px 0;
+            border: 1px solid rgba(255, 102, 0, 0.2);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-group label {
+            color: var(--accent-primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 12px;
+            border: 2px solid var(--bg-secondary);
+            border-radius: 6px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 12px rgba(255, 102, 0, 0.3);
+        }
+
+        .result-box {
+            background-color: rgba(0, 131, 143, 0.15);
+            border-left: 5px solid var(--accent-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .result-value {
+            color: var(--accent-primary);
+            font-weight: 600;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .feedback.correct {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #81C784;
+            border-left: 5px solid var(--success);
+        }
+
+        ul, ol {
+            margin-left: 25px;
+            margin-top: 15px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .highlight {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .tabs-container {
+                gap: 10px;
+            }
+
+            .tab-btn {
+                padding: 12px 16px;
+                font-size: 0.9em;
+            }
+
+            .interactive-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn-solution, .btn-graph, .btn-primary {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <h1>Funciones Vectoriales</h1>
+            <p>Teoría, Práctica y Aplicaciones en Ingeniería, Animación e Industria 4.0</p>
+        </header>
+
+        <!-- TABS -->
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="showTab('teoria', this)">Teoría</button>
+            <button class="tab-btn" onclick="showTab('academico', this)">Ejercicios Académicos</button>
+            <button class="tab-btn" onclick="showTab('aplicado', this)">Ejercicios Aplicados</button>
+            <button class="tab-btn" onclick="showTab('practica', this)">Práctica y Ejercitación</button>
+        </div>
+
+        <!-- TEORÍA -->
+        <div id="teoria" class="tab-content active">
+            <div class="card">
+                <h2>Concepto Fundamental</h2>
+                <p style="font-size: 1.05em; margin-bottom: 20px;">
+                    Una <span class="highlight">función vectorial</span> es una función que asigna a cada valor de un parámetro <strong>t</strong> un vector en el espacio. 
+                    Es como un "camino" trazado en el espacio tridimensional, donde cada punto está determinado por un valor de t.
+                </p>
+                
+                <div class="formula">
+                    <strong>Notación General:</strong><br>
+                    <strong>r(t) = ⟨f(t), g(t), h(t)⟩</strong> ó <strong>r(t) = f(t)î + g(t)ĵ + h(t)k̂</strong><br><br>
+                    <strong>Donde:</strong><br>
+                    • <strong>t</strong> es el parámetro (generalmente el tiempo)<br>
+                    • <strong>f(t), g(t), h(t)</strong> son las componentes x, y, z respectivamente<br>
+                    • El conjunto de puntos forma una <strong>curva paramétrica</strong> en ℝ³
+                </div>
+            </div>
+
+            <!-- TEORÍA DESPLEGABLE: Límites y Continuidad -->
+            <div class="theory-item" onclick="toggleTheoryItem(this, event)">
+                <h4>
+                    Límite y Continuidad
+                    <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="theory-content">
+                    <p style="margin-bottom: 15px;">
+                        Una función vectorial r(t) es <strong>continua en t₀</strong> si cada componente es continua. 
+                        Esto garantiza que la curva "no se rompe" en ese punto.
+                    </p>
+                    <div class="formula">
+                        <strong>Definición Formal:</strong><br>
+                        lim[t→t₀] r(t) = r(t₀)<br><br>
+                        Lo cual es equivalente a:<br>
+                        • lim[t→t₀] f(t) = f(t₀)<br>
+                        • lim[t→t₀] g(t) = g(t₀)<br>
+                        • lim[t→t₀] h(t) = h(t₀)
+                    </div>
+
+                    <div class="exercise-theory">
+                        <h5 style="color: var(--success); margin-bottom: 10px;">Ejemplo Resuelto</h5>
+                        <p><strong>Analiza la continuidad de r(t) = ⟨t, t², sin(t)/t⟩ en t = 0</strong></p>
+                        <p style="margin-top: 10px;">
+                            <strong>Solución paso a paso:</strong>
+                        </p>
+                        <ul style="margin-top: 10px;">
+                            <li>Componente x: lim[t→0] t = 0 ✓ (continua)</li>
+                            <li>Componente y: lim[t→0] t² = 0 ✓ (continua)</li>
+                            <li>Componente z: lim[t→0] sin(t)/t = 1 ✓ (límite clásico, continua)</li>
+                            <li><strong>Conclusión:</strong> r(t) es continua en t = 0</li>
+                        </ul>
+                    </div>
+
+                    <div id="graph-continuity" class="graph-container"></div>
+                </div>
+            </div>
+
+            <!-- TEORÍA DESPLEGABLE: Derivada -->
+            <div class="theory-item" onclick="toggleTheoryItem(this, event)">
+                <h4>
+                    Derivada (Velocidad)
+                    <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="theory-content">
+                    <p style="margin-bottom: 15px;">
+                        La <strong>derivada de una función vectorial</strong> representa la velocidad instantánea y es tangente a la curva. 
+                        Se calcula derivando cada componente por separado.
+                    </p>
+                    <div class="formula">
+                        <strong>Definición:</strong><br>
+                        r'(t) = ⟨f'(t), g'(t), h'(t)⟩<br><br>
+                        <strong>Interpretación:</strong><br>
+                        • r'(t) es el vector tangente<br>
+                        • ‖r'(t)‖ es la rapidez (magnitud de velocidad)<br>
+                        • La dirección indica hacia dónde se mueve la partícula
+                    </div>
+
+                    <div class="exercise-theory">
+                        <h5 style="color: var(--success); margin-bottom: 10px;">Ejemplo Resuelto</h5>
+                        <p><strong>Calcula r'(t) para r(t) = ⟨t², 3t, cos(t)⟩ y encuentra r'(π/4)</strong></p>
+                        <p style="margin-top: 10px;"><strong>Solución paso a paso:</strong></p>
+                        <ul style="margin-top: 10px;">
+                            <li>Derivar x: d/dt(t²) = 2t</li>
+                            <li>Derivar y: d/dt(3t) = 3</li>
+                            <li>Derivar z: d/dt(cos(t)) = -sin(t)</li>
+                            <li>r'(t) = ⟨2t, 3, -sin(t)⟩</li>
+                            <li>r'(π/4) = ⟨2(π/4), 3, -sin(π/4)⟩ = ⟨π/2, 3, -√2/2⟩</li>
+                            <li>‖r'(π/4)‖ = √((π/2)² + 9 + 1/2) ≈ 3.3</li>
+                        </ul>
+                    </div>
+
+                    <div id="graph-derivative" class="graph-container"></div>
+                </div>
+            </div>
+
+            <!-- TEORÍA DESPLEGABLE: Integral -->
+            <div class="theory-item" onclick="toggleTheoryItem(this, event)">
+                <h4>
+                    Integral (Desplazamiento)
+                    <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="theory-content">
+                    <p style="margin-bottom: 15px;">
+                        La <strong>integral de una función vectorial</strong> da el desplazamiento acumulado. 
+                        Se integra cada componente de forma independiente.
+                    </p>
+                    <div class="formula">
+                        <strong>Definición:</strong><br>
+                        ∫r(t)dt = ⟨∫f(t)dt, ∫g(t)dt, ∫h(t)dt⟩ + C<br><br>
+                        <strong>Integral Definida (desplazamiento total):</strong><br>
+                        ∫ₐᵇ r(t)dt = [∫ₐᵇ f(t)dt, ∫ₐᵇ g(t)dt, ∫ₐᵇ h(t)dt]
+                    </div>
+
+                    <div class="exercise-theory">
+                        <h5 style="color: var(--success); margin-bottom: 10px;">Ejemplo Resuelto</h5>
+                        <p><strong>Calcula ∫r(t)dt para r(t) = ⟨2t, 3t², e^t⟩</strong></p>
+                        <p style="margin-top: 10px;"><strong>Solución paso a paso:</strong></p>
+                        <ul style="margin-top: 10px;">
+                            <li>Integrar x: ∫2t dt = t² + C₁</li>
+                            <li>Integrar y: ∫3t² dt = t³ + C₂</li>
+                            <li>Integrar z: ∫e^t dt = e^t + C₃</li>
+                            <li><strong>Resultado:</strong> ∫r(t)dt = ⟨t², t³, e^t⟩ + C</li>
+                        </ul>
+                    </div>
+
+                    <div id="graph-integral" class="graph-container"></div>
+                </div>
+            </div>
+
+            <!-- TEORÍA DESPLEGABLE: Longitud de Arco -->
+            <div class="theory-item" onclick="toggleTheoryItem(this, event)">
+                <h4>
+                    Longitud de Arco
+                    <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="theory-content">
+                    <p style="margin-bottom: 15px;">
+                        La <strong>longitud de arco</strong> mide la distancia total recorrida a lo largo de la curva. 
+                        Se calcula integrando la magnitud del vector velocidad.
+                    </p>
+                    <div class="formula">
+                        <strong>Fórmula:</strong><br>
+                        L = ∫ₐᵇ ‖r'(t)‖ dt = ∫ₐᵇ √(f'(t)² + g'(t)² + h'(t)²) dt
+                    </div>
+
+                    <div class="exercise-theory">
+                        <h5 style="color: var(--success); margin-bottom: 10px;">Ejemplo Resuelto</h5>
+                        <p><strong>Calcula la longitud de arco de r(t) = ⟨3cos(t), 3sin(t), 0⟩ para t ∈ [0, 2π]</strong></p>
+                        <p style="margin-top: 10px;"><strong>Solución paso a paso:</strong></p>
+                        <ul style="margin-top: 10px;">
+                            <li>r'(t) = ⟨-3sin(t), 3cos(t), 0⟩</li>
+                            <li>‖r'(t)‖ = √(9sin²(t) + 9cos²(t)) = √9 = 3</li>
+                            <li>L = ∫₀²π 3 dt = 3(2π) = 6π ≈ 18.85</li>
+                            <li><strong>Resultado:</strong> La circunferencia tiene longitud 6π (perímetro de círculo con radio 3)</li>
+                        </ul>
+                    </div>
+
+                    <div id="graph-arclength" class="graph-container"></div>
+                </div>
+            </div>
+
+            <!-- TEORÍA DESPLEGABLE: Curvatura -->
+            <div class="theory-item" onclick="toggleTheoryItem(this, event)">
+                <h4>
+                    Curvatura
+                    <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="theory-content">
+                    <p style="margin-bottom: 15px;">
+                        La <strong>curvatura κ</strong> mide qué tan rápido cambia la dirección de la curva en un punto. 
+                        Una curvatura alta indica un cambio abrupto de dirección.
+                    </p>
+                    <div class="formula">
+                        <strong>Fórmula:</strong><br>
+                        κ = ‖r'(t) × r''(t)‖ / ‖r'(t)‖³<br><br>
+                        <strong>Interpretación:</strong><br>
+                        • κ = 0: línea recta<br>
+                        • κ pequeña: curva suave<br>
+                        • κ grande: cambio rápido de dirección
+                    </div>
+
+                    <div class="exercise-theory">
+                        <h5 style="color: var(--success); margin-bottom: 10px;">Ejemplo Resuelto</h5>
+                        <p><strong>Calcula la curvatura de r(t) = ⟨t, t², t³⟩ en t = 1</strong></p>
+                        <p style="margin-top: 10px;"><strong>Solución paso a paso:</strong></p>
+                        <ul style="margin-top: 10px;">
+                            <li>r'(t) = ⟨1, 2t, 3t²⟩ → r'(1) = ⟨1, 2, 3⟩</li>
+                            <li>r''(t) = ⟨0, 2, 6t⟩ → r''(1) = ⟨0, 2, 6⟩</li>
+                            <li>r'(1) × r''(1) = ⟨12-6, -6, 2⟩ = ⟨6, -6, 2⟩</li>
+                            <li>‖r'(1) × r''(1)‖ = √(36+36+4) = √76 ≈ 8.72</li>
+                            <li>‖r'(1)‖ = √(1+4+9) = √14</li>
+                            <li>κ = 8.72 / (√14)³ ≈ 0.17</li>
+                        </ul>
+                    </div>
+
+                    <div id="graph-curvature" class="graph-container"></div>
+                </div>
+            </div>
+
+            <!-- TEORÍA DESPLEGABLE: Torsión -->
+            <div class="theory-item" onclick="toggleTheoryItem(this, event)">
+                <h4>
+                    Torsión
+                    <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="theory-content">
+                    <p style="margin-bottom: 15px;">
+                        La <strong>torsión τ</strong> mide cómo se "tuerce" la curva fuera de su plano de curvatura. 
+                        Es una medida de la "no-planaridad" de la curva.
+                    </p>
+                    <div class="formula">
+                        <strong>Fórmula (forma simplificada):</strong><br>
+                        τ = [(r' × r'') · r'''] / ‖r' × r''‖²<br><br>
+                        <strong>Interpretación:</strong><br>
+                        • τ = 0: curva plana<br>
+                        • τ ≠ 0: curva se sale del plano<br>
+                        • |τ| grande: torsión rápida
+                    </div>
+
+                    <div class="exercise-theory">
+                        <h5 style="color: var(--success); margin-bottom: 10px;">Ejemplo Resuelto</h5>
+                        <p><strong>Compara torsión: círculo vs. hélice</strong></p>
+                        <p style="margin-top: 10px;"><strong>Solución:</strong></p>
+                        <ul style="margin-top: 10px;">
+                            <li><strong>Círculo:</strong> r(t) = ⟨cos(t), sin(t), 0⟩ → τ = 0 (es plano)</li>
+                            <li><strong>Hélice:</strong> r(t) = ⟨cos(t), sin(t), t⟩ → τ ≠ 0 (sale del plano xy)</li>
+                            <li><strong>Conclusión:</strong> La hélice tiene torsión positiva, el círculo no</li>
+                        </ul>
+                    </div>
+
+                    <div id="graph-torsion" class="graph-container"></div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 40px;">
+                <h2>Ejemplos Clásicos Interactivos</h2>
+                
+                <h3>Hélice Circular - Animada</h3>
+                <div id="graph-helix-animated" class="graph-container"></div>
+                <p style="margin-top: 15px; color: var(--text-secondary);">
+                    La hélice combina movimiento circular en el plano xy con movimiento lineal en z. 
+                    Se observa en resortes, roscas de tornillos y escaleras de caracol.
+                </p>
+
+                <h3>Curva de Bezier - Animada</h3>
+                <div id="graph-bezier-animated" class="graph-container"></div>
+                <p style="margin-top: 15px; color: var(--text-secondary);">
+                    Las curvas de Bezier se usan extensamente en animación 3D, modelado CAD y diseño gráfico.
+                    Se controlan mediante puntos de control que definen la trayectoria.
+                </p>
+            </div>
+        </div>
+
+        <!-- EJERCICIOS ACADÉMICOS -->
+        <div id="academico" class="tab-content">
+            <div class="card">
+                <h2>Ejercicios Académicos Propuestos</h2>
+
+                <div class="exercise">
+                    <h4>Ejercicio 1: Evaluar una Función Vectorial</h4>
+                    <p><strong>Enunciado:</strong> Dada r(t) = ⟨t², 2t, t³⟩, encuentra r(2) y ‖r(2)‖</p>
+                    <div class="btn-group">
+                        <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                        <button class="btn-graph" onclick="drawAcademic1Graph()">Ver Gráfica</button>
+                    </div>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <p>Evaluamos en t = 2:</p>
+                        <ul>
+                            <li>r(2) = ⟨2², 2(2), 2³⟩ = ⟨4, 4, 8⟩</li>
+                            <li>‖r(2)‖ = √(4² + 4² + 8²) = √(16 + 16 + 64) = √96 = 4√6 ≈ 9.8</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Respuesta:</strong> r(2) = ⟨4, 4, 8⟩ y ‖r(2)‖ = 4√6</p>
+                    </div>
+                    <div id="graph-academic1" class="graph-container" style="display:none;"></div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 2: Derivada de una Función Vectorial</h4>
+                    <p><strong>Enunciado:</strong> Calcula r'(t) para r(t) = ⟨cos(t), sin(t), t²⟩. Luego encuentra r'(π).</p>
+                    <div class="btn-group">
+                        <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                        <button class="btn-graph" onclick="drawAcademic2Graph()">Ver Gráfica</button>
+                    </div>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <p>Derivamos cada componente:</p>
+                        <ul>
+                            <li>r'(t) = ⟨-sin(t), cos(t), 2t⟩</li>
+                            <li>r'(π) = ⟨-sin(π), cos(π), 2π⟩ = ⟨0, -1, 2π⟩</li>
+                            <li>‖r'(π)‖ = √(0² + (-1)² + (2π)²) = √(1 + 4π²) ≈ 6.33</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Respuesta:</strong> r'(t) = ⟨-sin(t), cos(t), 2t⟩ y r'(π) = ⟨0, -1, 2π⟩</p>
+                    </div>
+                    <div id="graph-academic2" class="graph-container" style="display:none;"></div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 3: Magnitud de la Velocidad</h4>
+                    <p><strong>Enunciado:</strong> Para r(t) = ⟨3cos(t), 3sin(t), 4t⟩, calcula ‖r'(t)‖ (la rapidez).</p>
+                    <div class="btn-group">
+                        <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                        <button class="btn-graph" onclick="drawAcademic3Graph()">Ver Gráfica</button>
+                    </div>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <ul>
+                            <li>r'(t) = ⟨-3sin(t), 3cos(t), 4⟩</li>
+                            <li>‖r'(t)‖ = √((-3sin(t))² + (3cos(t))² + 4²)</li>
+                            <li>= √(9sin²(t) + 9cos²(t) + 16)</li>
+                            <li>= √(9 + 16) = √25 = 5</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Respuesta:</strong> ‖r'(t)‖ = 5 (rapidez constante)</p>
+                    </div>
+                    <div id="graph-academic3" class="graph-container" style="display:none;"></div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 4: Longitud de Arco</h4>
+                    <p><strong>Enunciado:</strong> Calcula la longitud de arco de r(t) = ⟨cos(t), sin(t), t/2⟩ para t ∈ [0, 4π].</p>
+                    <div class="btn-group">
+                        <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                        <button class="btn-graph" onclick="drawAcademic4Graph()">Ver Gráfica</button>
+                    </div>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <ul>
+                            <li>r'(t) = ⟨-sin(t), cos(t), 1/2⟩</li>
+                            <li>‖r'(t)‖ = √(sin²(t) + cos²(t) + 1/4) = √(1 + 1/4) = √(5/4) = √5/2</li>
+                            <li>L = ∫₀⁴π (√5/2) dt = (√5/2)(4π) = 2π√5 ≈ 14.05</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Respuesta:</strong> L = 2π√5 ≈ 14.05 unidades</p>
+                    </div>
+                    <div id="graph-academic4" class="graph-container" style="display:none;"></div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 5: Producto Punto</h4>
+                    <p><strong>Enunciado:</strong> Encuentra r(t) · s(t) para r(t) = ⟨t, t², 1⟩ y s(t) = ⟨1, t, t⟩. Luego evalúa en t=2.</p>
+                    <div class="btn-group">
+                        <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                        <button class="btn-graph" onclick="drawAcademic5Graph()">Ver Gráfica</button>
+                    </div>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <ul>
+                            <li>r(t) · s(t) = t(1) + t²(t) + 1(t) = t + t³ + t = t³ + 2t</li>
+                            <li>En t = 2: 2³ + 2(2) = 8 + 4 = 12</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Respuesta:</strong> r(t) · s(t) = t³ + 2t, y en t=2 el valor es 12</p>
+                    </div>
+                    <div id="graph-academic5" class="graph-container" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EJERCICIOS APLICADOS -->
+        <div id="aplicado" class="tab-content">
+            <div class="card">
+                <h2>Aplicaciones en Contexto Empresarial</h2>
+
+                <div class="application">
+                    <h4>Aplicación 1: Trayectoria de Brazo Robótico</h4>
+                    <p><strong>Contexto:</strong> Un brazo robótico se desplaza de A(0,0,0) a B(10,8,5) en 3 segundos.</p>
+                    <ul>
+                        <li><strong>Posición:</strong> r(t) = ⟨10t/3, 8t/3, 5t/3⟩ para t ∈ [0,3]</li>
+                        <li><strong>Velocidad:</strong> r'(t) = ⟨10/3, 8/3, 5/3⟩ ≈ ⟨3.33, 2.67, 1.67⟩ unidades/segundo</li>
+                    </ul>
+                    <div id="graph-applied1" class="graph-container"></div>
+                </div>
+
+                <div class="application">
+                    <h4>Aplicación 2: Animación 3D de Cámara</h4>
+                    <p><strong>Contexto:</strong> Una cámara gira circularmente alrededor de un objeto a altura constante.</p>
+                    <ul>
+                        <li><strong>Trayectoria:</strong> r(t) = ⟨5cos(t), 3, 5sin(t)⟩ para t ∈ [0, 2π]</li>
+                        <li><strong>Distancia recorrida:</strong> 10π ≈ 31.4 unidades</li>
+                    </ul>
+                    <div id="graph-applied2" class="graph-container"></div>
+                </div>
+
+                <div class="application">
+                    <h4>Aplicación 3: Inspección con Dron - Helicoidal</h4>
+                    <p><strong>Contexto:</strong> Un dron inspecciona una torre en trayectoria helicoidal (2 revoluciones).</p>
+                    <ul>
+                        <li><strong>Función:</strong> r(t) = ⟨8cos(t), 2t, 8sin(t)⟩ para t ∈ [0, 4π]</li>
+                        <li><strong>Radio:</strong> 8 metros | <strong>Altura total:</strong> 8π metros</li>
+                    </ul>
+                    <div id="graph-applied3" class="graph-container"></div>
+                </div>
+
+                <div class="application">
+                    <h4>Aplicación 4: Movimiento de Satélite</h4>
+                    <p><strong>Contexto:</strong> Un satélite orbita la tierra en trayectoria elíptica con perturbación.</p>
+                    <ul>
+                        <li><strong>Función:</strong> r(t) = ⟨6cos(t) + sin(t), 4sin(t), cos(2t)⟩</li>
+                        <li><strong>Período:</strong> 2π segundos</li>
+                    </ul>
+                    <div id="graph-applied4" class="graph-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRÁCTICA Y EJERCITACIÓN -->
+        <div id="practica" class="tab-content">
+            <div class="card">
+                <h2>Visualizador Interactivo</h2>
+
+                <div class="interactive-controls">
+                    <div class="control-group">
+                        <label>Tipo de Función:</label>
+                        <select id="function-select" onchange="updateVisualization()">
+                            <option value="helix">Hélice: r(t) = ⟨a·cos(t), a·sin(t), b·t⟩</option>
+                            <option value="spiral">Espiral: r(t) = ⟨t·cos(t), t·sin(t), t⟩</option>
+                            <option value="curve3d">Curva 3D: r(t) = ⟨sin(t), cos(t), t⟩</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Parámetro a (radio):</label>
+                        <input type="range" id="param-a" min="0.5" max="10" step="0.5" value="3" onchange="updateVisualization()">
+                        <span style="color: var(--accent-primary); margin-top: 5px;" id="value-a">3</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Parámetro b (paso):</label>
+                        <input type="range" id="param-b" min="0.1" max="5" step="0.1" value="1" onchange="updateVisualization()">
+                        <span style="color: var(--accent-primary); margin-top: 5px;" id="value-b">1</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Rango de t:</label>
+                        <input type="range" id="param-range" min="2" max="20" step="1" value="10" onchange="updateVisualization()">
+                        <span style="color: var(--accent-primary); margin-top: 5px;" id="value-range">10</span>
+                    </div>
+                </div>
+
+                <div id="graph-interactive" class="graph-container"></div>
+            </div>
+
+            <div class="card">
+                <h2>Banco de Ejercicios Prácticos (10 Ejercicios)</h2>
+
+                <div class="exercise">
+                    <h4>Práctica 1: Construcción de Función Vectorial</h4>
+                    <p><strong>Enunciado:</strong> Diseña una función vectorial que represente una trayectoria que comience en (2,0,0), termine en (0,2,0) y suba 5 unidades en z, siendo continua en t ∈ [0,1].</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Una solución posible:</strong></p>
+                        <p>r(t) = ⟨2cos(πt/2), 2sin(πt/2), 5t⟩ para t ∈ [0,1]</p>
+                        <ul style="margin-top: 15px;">
+                            <li>r(0) = ⟨2, 0, 0⟩ ✓ Comienza correctamente</li>
+                            <li>r(1) = ⟨0, 2, 5⟩ ✓ Termina en (0,2,5)</li>
+                            <li>La trayectoria es un arco circular en xy que sube en z</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 2: Cálculo de Rapidez Variable</h4>
+                    <p><strong>Enunciado:</strong> Para r(t) = ⟨t, t², sin(t)⟩, calcula la rapidez en t = π/4 y t = 3π/4. ¿En cuál es mayor?</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <p>r'(t) = ⟨1, 2t, cos(t)⟩</p>
+                        <p><strong>En t = π/4:</strong> ‖r'(π/4)‖ ≈ 1.96</p>
+                        <p><strong>En t = 3π/4:</strong> ‖r'(3π/4)‖ ≈ 4.86</p>
+                        <p><strong>Conclusión:</strong> La rapidez es mayor en t = 3π/4</p>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 3: Optimización de Trayectoria</h4>
+                    <p><strong>Enunciado:</strong> Diseña una trayectoria que minimize energía para ir de (0,0,0) a (10,0,10) en 5 segundos (la línea recta minimiza ∫‖r'(t)‖² dt).</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <p>La trayectoria óptima es la línea recta con velocidad constante:</p>
+                        <p>r(t) = ⟨2t, 0, 2t⟩ para t ∈ [0,5]</p>
+                        <ul style="margin-top: 15px;">
+                            <li>r'(t) = ⟨2, 0, 2⟩ (velocidad constante)</li>
+                            <li>Energía ∝ ∫₀⁵ 8 dt = 40 (mínima posible)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 4: Comparación de Curvatura</h4>
+                    <p><strong>Enunciado:</strong> Compara la curvatura de: (a) línea recta, (b) circunferencia, (c) hélice. Ordénalas de menor a mayor curvatura.</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Análisis:</strong></p>
+                        <ul>
+                            <li><strong>Línea recta:</strong> κ = 0</li>
+                            <li><strong>Circunferencia (radio R):</strong> κ = 1/R</li>
+                            <li><strong>Hélice:</strong> κ = a/(a² + b²)</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Orden:</strong> Línea recta &lt; Hélice &lt; Circunferencia (si R &lt; hélice)</p>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 5: Integración de Función Vectorial</h4>
+                    <p><strong>Enunciado:</strong> Calcula el desplazamiento total: ∫₀¹ ⟨3t², 2t, e^t⟩ dt</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución paso a paso:</strong></p>
+                        <ul>
+                            <li>∫₀¹ 3t² dt = [t³]₀¹ = 1</li>
+                            <li>∫₀¹ 2t dt = [t²]₀¹ = 1</li>
+                            <li>∫₀¹ e^t dt = [e^t]₀¹ = e - 1 ≈ 1.718</li>
+                            <li><strong>Desplazamiento:</strong> ⟨1, 1, e-1⟩ ≈ ⟨1, 1, 1.718⟩</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 6: Velocidad y Aceleración</h4>
+                    <p><strong>Enunciado:</strong> Para r(t) = ⟨t, t², t³⟩, encuentra r'(t), r''(t) y determina en qué punto se alcanza máxima aceleración (en 0 ≤ t ≤ 2).</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <ul>
+                            <li>r'(t) = ⟨1, 2t, 3t²⟩ (velocidad)</li>
+                            <li>r''(t) = ⟨0, 2, 6t⟩ (aceleración)</li>
+                            <li>‖r''(t)‖ = √(0 + 4 + 36t²) = √(4 + 36t²)</li>
+                            <li>Esta función es creciente, máximo en t = 2:</li>
+                            <li>‖r''(2)‖ = √(4 + 144) = √148 ≈ 12.17</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 7: Producción Vectorial (Aplicado)</h4>
+                    <p><strong>Enunciado:</strong> En manufactura, un robot sigue dos trayectorias r₁(t) = ⟨t, t, 0⟩ y r₂(t) = ⟨1, t, t⟩. Calcula r₁(t) × r₂(t) en t = 1.</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <p>r₁(1) = ⟨1, 1, 0⟩ y r₂(1) = ⟨1, 1, 1⟩</p>
+                        <p>r₁(1) × r₂(1) = |î  ĵ  k̂|</p>
+                        <p style="margin-left: 40px;">|1  1  0| = î(1-0) - ĵ(1-0) + k̂(1-1)</p>
+                        <p style="margin-left: 40px;">|1  1  1|</p>
+                        <p>= ⟨1, -1, 0⟩</p>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 8: Interpretación Física</h4>
+                    <p><strong>Enunciado:</strong> Un objeto sigue r(t) = ⟨4cos(t), 4sin(t), 2⟩ (movimiento circular horizontal). Calcula velocidad en t = 0 y t = π/2. ¿Cómo cambia la dirección?</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <p>r'(t) = ⟨-4sin(t), 4cos(t), 0⟩</p>
+                        <ul style="margin-top: 10px;">
+                            <li>En t = 0: r'(0) = ⟨0, 4, 0⟩ (movimiento en dirección +y)</li>
+                            <li>En t = π/2: r'(π/2) = ⟨-4, 0, 0⟩ (movimiento en dirección -x)</li>
+                            <li>La dirección cambia 90° (movimiento circular)</li>
+                            <li>Rapidez constante: ‖r'(t)‖ = 4 (velocidad angular constante)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 9: Proyección de Curva</h4>
+                    <p><strong>Enunciado:</strong> Para r(t) = ⟨sin(t), cos(t), t²⟩, ¿cuál es la proyección sobre el plano xy? Describe la curva resultante.</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución:</strong></p>
+                        <p>La proyección al plano xy ignora la componente z:</p>
+                        <p>Proyección = ⟨sin(t), cos(t)⟩</p>
+                        <ul style="margin-top: 10px;">
+                            <li>Esta es una circunferencia unitaria (sin²(t) + cos²(t) = 1)</li>
+                            <li>Pero en 3D, la curva sube en z = t² mientras gira</li>
+                            <li>Resultado: una hélice parabólica (radio 1, altura parabólica)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Práctica 10: Problema de Optimización Real</h4>
+                    <p><strong>Enunciado:</strong> Un dron debe viajar de A(0,0,0) a B(10,10,10). Sus límites son: velocidad máxima = 5 m/s, aceleración máxima = 2 m/s². Diseña una trayectoria viable.</p>
+                    <button class="btn-solution" onclick="toggleExerciseSolution(this)">Ver Solución</button>
+                    <div class="exercise-solution">
+                        <p><strong>Solución propuesta:</strong></p>
+                        <p>Una trayectoria que cumple límites:</p>
+                        <p>r(t) = ⟨10t²/a, 10t²/a, 10t²/a⟩ para t ∈ [0, √a] donde a se elige para que max(‖r''‖) ≤ 2</p>
+                        <ul style="margin-top: 10px;">
+                            <li>r'(t) = ⟨20t/a, 20t/a, 20t/a⟩</li>
+                            <li>r''(t) = ⟨20/a, 20/a, 20/a⟩</li>
+                            <li>‖r''‖ = 20√3/a ≤ 2 → a ≥ 10√3 ≈ 17.3</li>
+                            <li>Tiempo total: √17.3 ≈ 4.16 segundos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            if (btn) {
+                btn.classList.add('active');
+            } else if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            setTimeout(() => {
+                if (tabName === 'practica') updateVisualization();
+                if (tabName === 'aplicado') initAppliedGraphs();
+            }, 100);
+        }
+
+        function toggleTheoryItem(element, event) {
+            // Si el click viene del contenido expandido, no toggle
+            if (event && event.target.closest('.theory-content')) {
+                return;
+            }
+            element.classList.toggle('expanded');
+            const content = element.querySelector('.theory-content');
+            content.classList.toggle('show');
+            if (content.classList.contains('show')) {
+                setTimeout(() => drawTheoryGraphs(element), 100);
+            }
+        }
+
+        function toggleExerciseSolution(button) {
+            const solution = button.nextElementSibling;
+            if (solution && solution.classList.contains('exercise-solution')) {
+                solution.classList.toggle('show');
+                button.textContent = solution.classList.contains('show') ? '✕ Ocultar Solución' : '✓ Ver Solución';
+            }
+        }
+
+        // Gráficas de Teoría
+        function drawTheoryGraphs(element) {
+            const title = element.querySelector('h4').textContent.trim();
+            
+            if (title.includes('Límite')) drawContinuityGraph();
+            else if (title.includes('Derivada')) drawDerivativeGraph();
+            else if (title.includes('Integral')) drawIntegralGraph();
+            else if (title.includes('Longitud')) drawArclengthGraph();
+            else if (title.includes('Curvatura')) drawCurvatureGraph();
+            else if (title.includes('Torsión')) drawTorsionGraph();
+        }
+
+        function drawContinuityGraph() {
+            const t = Array.from({length: 200}, (_, i) => i / 199 * 2 * Math.PI);
+            const x = t.map(val => val);
+            const y = t.map(val => val * val);
+            const z = t.map(val => Math.sin(val));
+
+            const trace = {
+                x, y, z,
+                type: 'scatter3d',
+                mode: 'lines',
+                line: {color: '#FF6600', width: 3},
+                name: 'r(t)'
+            };
+
+            const layout = {
+                title: 'Continuidad: r(t) = ⟨t, t², sin(t)⟩',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            };
+
+            Plotly.newPlot('graph-continuity', [trace], layout, {responsive: true});
+        }
+
+        function drawDerivativeGraph() {
+            const t = Array.from({length: 100}, (_, i) => (i / 99) * Math.PI);
+            const x = t.map(val => Math.cos(val));
+            const y = t.map(val => Math.sin(val));
+            const z = t.map(val => val * val);
+
+            const trace = {
+                x, y, z,
+                type: 'scatter3d',
+                mode: 'lines',
+                line: {color: '#00838F', width: 3},
+                name: 'r(t)'
+            };
+
+            const layout = {
+                title: 'Derivada (Tangente): r(t) = ⟨cos(t), sin(t), t²⟩',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            };
+
+            Plotly.newPlot('graph-derivative', [trace], layout, {responsive: true});
+        }
+
+        function drawIntegralGraph() {
+            const t = Array.from({length: 100}, (_, i) => (i / 99) * 2);
+            const x = t.map(val => val * val);
+            const y = t.map(val => val * val * val);
+            const z = t.map(val => Math.exp(val) - 1);
+
+            const trace = {
+                x, y, z,
+                type: 'scatter3d',
+                mode: 'lines',
+                line: {color: '#FF6600', width: 3},
+                name: 'Integral'
+            };
+
+            const layout = {
+                title: 'Integral Acumulada: Primitiva de r(t) = ⟨2t, 3t², eᵗ⟩',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            };
+
+            Plotly.newPlot('graph-integral', [trace], layout, {responsive: true});
+        }
+
+        function drawArclengthGraph() {
+            const t = Array.from({length: 100}, (_, i) => (i / 99) * 2 * Math.PI);
+            const x = t.map(val => 3 * Math.cos(val));
+            const y = t.map(val => 3 * Math.sin(val));
+            const z = Array(100).fill(0);
+
+            const trace = {
+                x, y, z,
+                type: 'scatter3d',
+                mode: 'lines',
+                line: {color: '#4CAF50', width: 4},
+                name: 'Circunferencia'
+            };
+
+            const layout = {
+                title: 'Longitud de Arco: Circunferencia con radio 3 (L = 6π)',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            };
+
+            Plotly.newPlot('graph-arclength', [trace], layout, {responsive: true});
+        }
+
+        function drawCurvatureGraph() {
+            const t = Array.from({length: 150}, (_, i) => (i / 149) * 3);
+            const x = t;
+            const y = t.map(val => val * val);
+            const z = t.map(val => val * val * val);
+
+            const trace = {
+                x, y, z,
+                type: 'scatter3d',
+                mode: 'lines',
+                line: {color: '#FFA726', width: 3},
+                name: 'Curva'
+            };
+
+            const layout = {
+                title: 'Curvatura Variable: r(t) = ⟨t, t², t³⟩ (aumenta conforme avanza)',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            };
+
+            Plotly.newPlot('graph-curvature', [trace], layout, {responsive: true});
+        }
+
+        function drawTorsionGraph() {
+            const t = Array.from({length: 200}, (_, i) => (i / 199) * 4 * Math.PI);
+            const x = t.map(val => Math.cos(val));
+            const y = t.map(val => Math.sin(val));
+            const z = t.map(val => val);
+
+            const trace = {
+                x, y, z,
+                type: 'scatter3d',
+                mode: 'lines',
+                line: {color: '#00838F', width: 4},
+                name: 'Hélice'
+            };
+
+            const layout = {
+                title: 'Torsión: Hélice se tuerce fuera del plano (τ ≠ 0)',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            };
+
+            Plotly.newPlot('graph-torsion', [trace], layout, {responsive: true});
+        }
+
+        // Hélice Animada
+        function drawHelixAnimated() {
+            const frames = [];
+            const numFrames = 50;
+            
+            for (let frame = 0; frame < numFrames; frame++) {
+                const tMax = (frame / numFrames) * 4 * Math.PI;
+                const t = Array.from({length: 100}, (_, i) => (i / 99) * tMax);
+                const x = t.map(val => 3 * Math.cos(val));
+                const y = t.map(val => 3 * Math.sin(val));
+                const z = t.map(val => 0.5 * val);
+
+                frames.push({
+                    data: [{x, y, z, type: 'scatter3d', mode: 'lines', 
+                            line: {color: '#FF6600', width: 4}, name: 'Hélice'}],
+                    name: String(frame)
+                });
+            }
+
+            const t = Array.from({length: 100}, (_, i) => (i / 99) * 4 * Math.PI);
+            const x = t.map(val => 3 * Math.cos(val));
+            const y = t.map(val => 3 * Math.sin(val));
+            const z = t.map(val => 0.5 * val);
+
+            const layout = {
+                title: 'Hélice Circular - Animada: r(t) = ⟨3cos(t), 3sin(t), 0.5t⟩',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'cube'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'},
+                updatemenus: [{type: 'buttons', showactive: false, buttons: [
+                    {label: '▶ Play', method: 'animate', args: [null]},
+                    {label: '⏸ Pause', method: 'animate', args: [[null], {frame: {duration: 0, redraw: true}, mode: 'immediate'}]}
+                ]}]
+            };
+
+            Plotly.newPlot('graph-helix-animated', [{x, y, z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#FF6600', width: 4}, name: 'Hélice'}], layout, {responsive: true});
+            Plotly.addFrames('graph-helix-animated', frames);
+        }
+
+        // Bezier Animada
+        function drawBezierAnimated() {
+            const frames = [];
+            const numFrames = 50;
+            
+            for (let frame = 0; frame < numFrames; frame++) {
+                const tMax = (frame / numFrames);
+                const t = Array.from({length: 100}, (_, i) => (i / 99) * tMax);
+                
+                const P0 = [0, 0, 0], P1 = [3, 0, 2], P2 = [6, 4, 4], P3 = [9, 0, 6];
+                const x = t.map(s => Math.pow(1-s, 3)*P0[0] + 3*Math.pow(1-s, 2)*s*P1[0] + 3*(1-s)*s*s*P2[0] + s*s*s*P3[0]);
+                const y = t.map(s => Math.pow(1-s, 3)*P0[1] + 3*Math.pow(1-s, 2)*s*P1[1] + 3*(1-s)*s*s*P2[1] + s*s*s*P3[1]);
+                const z = t.map(s => Math.pow(1-s, 3)*P0[2] + 3*Math.pow(1-s, 2)*s*P1[2] + 3*(1-s)*s*s*P2[2] + s*s*s*P3[2]);
+
+                frames.push({
+                    data: [{x, y, z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#00838F', width: 4}, name: 'Bezier'}],
+                    name: String(frame)
+                });
+            }
+
+            const tFull = Array.from({length: 100}, (_, i) => i / 99);
+            const P0 = [0, 0, 0], P1 = [3, 0, 2], P2 = [6, 4, 4], P3 = [9, 0, 6];
+            const x = tFull.map(s => Math.pow(1-s, 3)*P0[0] + 3*Math.pow(1-s, 2)*s*P1[0] + 3*(1-s)*s*s*P2[0] + s*s*s*P3[0]);
+            const y = tFull.map(s => Math.pow(1-s, 3)*P0[1] + 3*Math.pow(1-s, 2)*s*P1[1] + 3*(1-s)*s*s*P2[1] + s*s*s*P3[1]);
+            const z = tFull.map(s => Math.pow(1-s, 3)*P0[2] + 3*Math.pow(1-s, 2)*s*P1[2] + 3*(1-s)*s*s*P2[2] + s*s*s*P3[2]);
+
+            const layout = {
+                title: 'Curva de Bezier - Animada (4 puntos de control)',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'},
+                updatemenus: [{type: 'buttons', showactive: false, buttons: [
+                    {label: '▶ Play', method: 'animate', args: [null]},
+                    {label: '⏸ Pause', method: 'animate', args: [[null], {frame: {duration: 0, redraw: true}, mode: 'immediate'}]}
+                ]}]
+            };
+
+            Plotly.newPlot('graph-bezier-animated', [{x, y, z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#00838F', width: 4}, name: 'Bezier'}], layout, {responsive: true});
+            Plotly.addFrames('graph-bezier-animated', frames);
+        }
+
+        // Gráficas de Ejercicios Académicos
+        function drawAcademic1Graph() {
+            const container = document.getElementById('graph-academic1');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+            
+            if (container.style.display === 'block') {
+                const t = Array.from({length: 100}, (_, i) => i / 99 * 3);
+                const x = t.map(val => val * val);
+                const y = t.map(val => 2 * val);
+                const z = t.map(val => val * val * val);
+
+                const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#FF6600', width: 3}, name: 'r(t)'};
+                const point = {x: [4], y: [4], z: [8], type: 'scatter3d', mode: 'markers',
+                            marker: {size: 10, color: '#4CAF50'}, name: 'r(2)'};
+
+                Plotly.newPlot('graph-academic1', [trace, point], {
+                    title: 'Ejercicio 1: r(t) = ⟨t², 2t, t³⟩ evaluado en t=2',
+                    scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}},
+                    paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+                }, {responsive: true});
+            }
+        }
+
+        function drawAcademic2Graph() {
+            const container = document.getElementById('graph-academic2');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+            
+            if (container.style.display === 'block') {
+                const t = Array.from({length: 100}, (_, i) => (i / 99) * 2 * Math.PI);
+                const x = t.map(val => Math.cos(val));
+                const y = t.map(val => Math.sin(val));
+                const z = t.map(val => val * val);
+
+                const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#00838F', width: 3}, name: 'r(t)'};
+
+                Plotly.newPlot('graph-academic2', [trace], {
+                    title: 'Ejercicio 2: r(t) = ⟨cos(t), sin(t), t²⟩',
+                    scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}},
+                    paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+                }, {responsive: true});
+            }
+        }
+
+        function drawAcademic3Graph() {
+            const container = document.getElementById('graph-academic3');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+            
+            if (container.style.display === 'block') {
+                const t = Array.from({length: 100}, (_, i) => (i / 99) * 2 * Math.PI);
+                const x = t.map(val => 3 * Math.cos(val));
+                const y = t.map(val => 3 * Math.sin(val));
+                const z = t.map(val => 4 * val);
+
+                const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#FF6600', width: 3}, name: 'r(t)'};
+
+                Plotly.newPlot('graph-academic3', [trace], {
+                    title: 'Ejercicio 3: r(t) = ⟨3cos(t), 3sin(t), 4t⟩ (Rapidez = 5)',
+                    scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                    paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+                }, {responsive: true});
+            }
+        }
+
+        function drawAcademic4Graph() {
+            const container = document.getElementById('graph-academic4');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+            
+            if (container.style.display === 'block') {
+                const t = Array.from({length: 100}, (_, i) => (i / 99) * 4 * Math.PI);
+                const x = t.map(val => Math.cos(val));
+                const y = t.map(val => Math.sin(val));
+                const z = t.map(val => val / 2);
+
+                const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#4CAF50', width: 3}, name: 'r(t)'};
+
+                Plotly.newPlot('graph-academic4', [trace], {
+                    title: 'Ejercicio 4: r(t) = ⟨cos(t), sin(t), t/2⟩ (L = 2π√5)',
+                    scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                    paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+                }, {responsive: true});
+            }
+        }
+
+        function drawAcademic5Graph() {
+            const container = document.getElementById('graph-academic5');
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+            
+            if (container.style.display === 'block') {
+                const t = Array.from({length: 100}, (_, i) => i / 99 * 3);
+                const r1_x = t;
+                const r1_y = t.map(val => val * val);
+                const r1_z = Array(100).fill(1);
+                
+                const s1_x = Array(100).fill(1);
+                const s1_y = t;
+                const s1_z = t;
+
+                const trace1 = {x: r1_x, y: r1_y, z: r1_z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#FF6600', width: 3}, name: 'r(t)'};
+                const trace2 = {x: s1_x, y: s1_y, z: s1_z, type: 'scatter3d', mode: 'lines',
+                            line: {color: '#00838F', width: 3}, name: 's(t)'};
+
+                Plotly.newPlot('graph-academic5', [trace1, trace2], {
+                    title: 'Ejercicio 5: r(t) = ⟨t, t², 1⟩ y s(t) = ⟨1, t, t⟩',
+                    scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}},
+                    paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+                }, {responsive: true});
+            }
+        }
+
+        // Gráficas de Ejercicios Aplicados
+        function initAppliedGraphs() {
+            drawApplied1();
+            drawApplied2();
+            drawApplied3();
+            drawApplied4();
+        }
+
+        function drawApplied1() {
+            const t = Array.from({length: 100}, (_, i) => (i / 99) * 3);
+            const x = t.map(val => (10/3) * val);
+            const y = t.map(val => (8/3) * val);
+            const z = t.map(val => (5/3) * val);
+
+            const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                        line: {color: '#FF6600', width: 4}, name: 'Trayectoria'};
+
+            Plotly.newPlot('graph-applied1', [trace], {
+                title: 'Brazo Robótico: r(t) = ⟨10t/3, 8t/3, 5t/3⟩ (t ∈ [0,3])',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'cube'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            }, {responsive: true});
+        }
+
+        function drawApplied2() {
+            const t = Array.from({length: 100}, (_, i) => (i / 99) * 2 * Math.PI);
+            const x = t.map(val => 5 * Math.cos(val));
+            const y = Array(100).fill(3);
+            const z = t.map(val => 5 * Math.sin(val));
+
+            const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                        line: {color: '#00838F', width: 4}, name: 'Cámara'};
+            const center = {x: [0], y: [3], z: [0], type: 'scatter3d', mode: 'markers',
+                        marker: {size: 12, color: '#4CAF50'}, name: 'Objeto'};
+
+            Plotly.newPlot('graph-applied2', [trace, center], {
+                title: 'Animación 3D: Cámara Circular r(t) = ⟨5cos(t), 3, 5sin(t)⟩',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'Altura'}, zaxis: {title: 'z'}, aspectmode: 'cube'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            }, {responsive: true});
+        }
+
+        function drawApplied3() {
+            const t = Array.from({length: 200}, (_, i) => (i / 199) * 4 * Math.PI);
+            const x = t.map(val => 8 * Math.cos(val));
+            const y = t.map(val => 2 * val);
+            const z = t.map(val => 8 * Math.sin(val));
+
+            const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                        line: {color: '#FF6600', width: 5}, name: 'Dron'};
+
+            Plotly.newPlot('graph-applied3', [trace], {
+                title: 'Dron Helicoidal: r(t) = ⟨8cos(t), 2t, 8sin(t)⟩ (2 revoluciones)',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'Altura'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            }, {responsive: true});
+        }
+
+        function drawApplied4() {
+            const t = Array.from({length: 150}, (_, i) => (i / 149) * 2 * Math.PI);
+            const x = t.map(val => 6 * Math.cos(val) + Math.sin(val));
+            const y = t.map(val => 4 * Math.sin(val));
+            const z = t.map(val => Math.cos(2 * val));
+
+            const trace = {x, y, z, type: 'scatter3d', mode: 'lines',
+                        line: {color: '#4CAF50', width: 4}, name: 'Satélite'};
+
+            Plotly.newPlot('graph-applied4', [trace], {
+                title: 'Órbita de Satélite: r(t) = ⟨6cos(t) + sin(t), 4sin(t), cos(2t)⟩',
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'}
+            }, {responsive: true});
+        }
+
+        // Visualizador Interactivo
+        function updateVisualization() {
+            const funcType = document.getElementById('function-select').value;
+            const a = parseFloat(document.getElementById('param-a').value);
+            const b = parseFloat(document.getElementById('param-b').value);
+            const range = parseFloat(document.getElementById('param-range').value);
+
+            document.getElementById('value-a').textContent = a.toFixed(1);
+            document.getElementById('value-b').textContent = b.toFixed(1);
+            document.getElementById('value-range').textContent = range.toFixed(0);
+
+            const t = Array.from({length: 300}, (_, i) => (i / 299) * range);
+            let x, y, z, title;
+
+            if (funcType === 'helix') {
+                x = t.map(val => a * Math.cos(val));
+                y = t.map(val => a * Math.sin(val));
+                z = t.map(val => b * val);
+                title = `Hélice: r(t) = ⟨${a}cos(t), ${a}sin(t), ${b}t⟩`;
+            } else if (funcType === 'spiral') {
+                x = t.map(val => val * Math.cos(val));
+                y = t.map(val => val * Math.sin(val));
+                z = t.map(val => b * val);
+                title = `Espiral: r(t) = ⟨t·cos(t), t·sin(t), ${b}t⟩`;
+            } else if (funcType === 'curve3d') {
+                x = t.map(val => Math.sin(val));
+                y = t.map(val => Math.cos(val));
+                z = t.map(val => b * val);
+                title = `Curva 3D: r(t) = ⟨sin(t), cos(t), ${b}t⟩`;
+            }
+
+            const trace = {
+                x, y, z,
+                type: 'scatter3d',
+                mode: 'lines',
+                line: {color: t, colorscale: 'Plasma', width: 5, showscale: true,
+                       colorbar: {title: 't', tickcolor: '#E0E0E0', tickfont: {color: '#E0E0E0'}}},
+                name: 'Función'
+            };
+
+            const layout = {
+                title: title,
+                scene: {xaxis: {title: 'x'}, yaxis: {title: 'y'}, zaxis: {title: 'z'}, aspectmode: 'auto'},
+                paper_bgcolor: '#121212', plot_bgcolor: '#1E1E1E', font: {color: '#E0E0E0'},
+                showlegend: false
+            };
+
+            Plotly.newPlot('graph-interactive', [trace], layout, {responsive: true});
+        }
+
+        // Inicializar al cargar
+        window.addEventListener('load', function() {
+            drawHelixAnimated();
+            drawBezierAnimated();
+        });
+    </script>
+</body>
+</html>
